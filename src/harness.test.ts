@@ -1,10 +1,13 @@
-import { registerMcpTests } from "@drak-marketing/mcp-test-harness";
+import { registerMcpTests, suitesFor } from "@drak-marketing/mcp-test-harness";
+import type { McpServerConfig } from "@drak-marketing/mcp-test-harness";
+import { describe, expect, it } from "vitest";
+import { WRITE_TOOLS } from "./writeGate.js";
 import { fileURLToPath } from "url";
 import path from "path";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-registerMcpTests({
+const config: McpServerConfig = {
   name: "mcp-ga4",
   repoRoot: path.resolve(__dirname, ".."),
   toolPrefix: "ga4_",
@@ -31,4 +34,23 @@ registerMcpTests({
     MCP_GA4_SKIP_STARTUP_CHECK: "1",
   },
   sourceLintIgnore: ["setup.ts", "index.ts"],
+  // Read mode: the built server, started without GA4_MCP_WRITE, must list no
+  // write tool (by name verb, annotations or WRITE_TOOLS); with it on, it must
+  // list one, or the read-mode pass proved nothing. ga4_send_feedback has a
+  // write verb but only appends to a local log (see writeGate.ts).
+  readMode: {
+    writeEnv: { GA4_MCP_WRITE: "true" },
+    writeTools: WRITE_TOOLS,
+    readToolsWithWriteVerbs: ["ga4_send_feedback"],
+  },
+};
+
+registerMcpTests(config);
+
+// vitest does not typecheck: on a harness without the read-mode suite the
+// readMode key above would be ignored and the run would still be green.
+describe("harness wiring", () => {
+  it("registers the read-mode suite", () => {
+    expect(suitesFor(config).map(([name]) => name)).toContain("read-mode");
+  });
 });
