@@ -12,7 +12,7 @@
  */
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import type { Client } from "@modelcontextprotocol/client";
 
 import { FAKE_ENV, FAKE_PROPERTY_ID, recorder } from "../tests/helpers/fakeGoogleAnalytics.js";
 import { connectInMemory } from "../tests/helpers/connect.js";
